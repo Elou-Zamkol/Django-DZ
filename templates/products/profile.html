@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 24px;">
+        <div style="width: 90px; height: 90px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: white; box-shadow: 0 8px 30px var(--accent-glow);">
+            {{ user.username|first|upper }}
+        </div>
+        <div>
+            <h2 style="margin-bottom: 6px; font-size: 32px;">{{ user.username }}</h2>
+            <p style="color: var(--text-muted); margin-bottom: 12px;">{{ user.email|default:"email не указан" }}</p>
+            <div style="display: flex; gap: 12px;">
+                <span style="padding: 6px 14px; background: rgba(255, 68, 68, 0.1); border-radius: 6px; font-size: 13px; color: var(--accent); border: 1px solid var(--border);">
+                    {{ reviews|length }} отзывов
+                </span>
+                <span style="padding: 6px 14px; background: rgba(255, 68, 68, 0.1); border-radius: 6px; font-size: 13px; color: var(--accent); border: 1px solid var(--border);">
+                    С {{ user.date_joined|date:"d.m.Y" }}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div style="display: flex; gap: 12px;">
+        <button onclick="toggleTheme()" class="btn btn-secondary">◐ Тема</button>
+        <a href="{% url 'logout' %}" class="btn btn-danger">Выйти</a>
+    </div>
+</div>
+
+<h3>Мои отзывы</h3>
+
+{% if reviews %}
+    {% for review in reviews %}
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div style="margin-bottom: 12px;">
+                <a href="{% url 'product_detail' review.product.pk %}" style="color: var(--accent); font-weight: 700; font-size: 18px; text-decoration: none;">
+                    {{ review.product.name }}
+                </a>
+            </div>
+            <div style="color: var(--warning); font-weight: 600; margin-bottom: 12px;">{{ review.rating }}/5 ★</div>
+            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">{{ review.text }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--text-muted); font-size: 13px;">{{ review.created_at|date:"d.m.Y" }}</span>
+                <div style="display: flex; gap: 12px;">
+                    <a href="{% url 'edit_review' review.pk %}" class="btn btn-secondary">Изменить</a>
+                    <a href="{% url 'delete_review' review.pk %}" class="btn btn-danger">Удалить</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="glass-card" style="text-align: center; padding: 60px;">
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Вы еще не оставили ни одного отзыва</p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary">Перейти к продуктам</a>
+    </div>
+{% endif %}
+{% endblock %}

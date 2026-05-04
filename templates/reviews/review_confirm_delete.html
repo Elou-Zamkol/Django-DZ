@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить отзыв{% endblock %}
+
+{% block content %}
+<h2>Удалить отзыв?</h2>
+
+<div class="glass-card">
+    <p style="margin-bottom: 16px;">Вы уверены, что хотите удалить отзыв на <span style="color: var(--accent); font-weight: 600;">{{ review.product.name }}</span>?</p>
+    <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+        <p style="color: var(--warning); margin-bottom: 8px; font-weight: 600;">★ {{ review.rating }}/5</p>
+        <p style="color: var(--text-muted);">{{ review.text|truncatewords:30 }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-danger">Удалить</button>
+            <a href="{% url 'product_detail' review.product.pk %}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
