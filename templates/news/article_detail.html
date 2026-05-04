@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }} - Habr Clone{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <article class="article-card">
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="article-image-large w-100">
+            {% endif %}
+            
+            <div class="p-4 p-md-5">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    {% if article.category %}
+                    <a href="{% url 'article_list' %}?category={{ article.category.slug }}" 
+                       class="category-badge text-decoration-none" 
+                       style="background-color: {{ article.category.color }}20; color: {{ article.category.color }};">
+                        {{ article.category.name }}
+                    </a>
+                    {% endif %}
+                    <span style="color: var(--text-secondary);">{{ article.created_at|date:"d M Y H:i" }}</span>
+                </div>
+                
+                <h1 class="mb-4">{{ article.title }}</h1>
+                
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-4 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="author-avatar">
+                            {{ article.author.username|first|upper }}
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">{{ article.author.username }}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem;">Автор статьи</div>
+                        </div>
+                    </div>
+                    
+                    {% if user == article.author %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bi bi-gear me-1"></i>Действия
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'article_edit' article.slug %}">
+                                <i class="bi bi-pencil me-2"></i>Редактировать
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'article_delete' article.slug %}">
+                                <i class="bi bi-trash me-2"></i>Удалить
+                            </a></li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="article-content mb-4">
+                    {{ article.content|linebreaks }}
+                </div>
+                
+                {% if user.is_authenticated %}
+                <div class="d-flex align-items-center gap-3 pt-4" style="border-top: 1px solid var(--border);">
+                    <form class="vote-form d-flex gap-2" data-article-slug="{{ article.slug }}">
+                        {% csrf_token %}
+                        <button type="button" class="vote-btn {% if user_vote == 'like' %}active-like{% endif %}" data-vote="like">
+                            <i class="bi bi-hand-thumbs-up-fill"></i>
+                            <span class="likes-count">{{ article.likes }}</span>
+                        </button>
+                        <button type="button" class="vote-btn {% if user_vote == 'dislike' %}active-dislike{% endif %}" data-vote="dislike">
+                            <i class="bi bi-hand-thumbs-down-fill"></i>
+                            <span class="dislikes-count">{{ article.dislikes }}</span>
+                        </button>
+                    </form>
+                    
+                    <div class="ms-auto" style="color: var(--text-secondary);">
+                        <i class="bi bi-eye me-1"></i> Рейтинг: 
+                        <span class="fw-semibold {% if article.get_rating > 0 %}text-success{% elif article.get_rating < 0 %}text-danger{% endif %}">
+                            {{ article.get_rating }}
+                        </span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="d-flex align-items-center justify-content-between pt-4" style="border-top: 1px solid var(--border);">
+                    <div class="d-flex gap-3" style="color: var(--text-secondary);">
+                        <span><i class="bi bi-hand-thumbs-up-fill me-1" style="color: var(--success);"></i>{{ article.likes }}</span>
+                        <span><i class="bi bi-hand-thumbs-down-fill me-1" style="color: var(--danger);"></i>{{ article.dislikes }}</span>
+                    </div>
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Войдите, чтобы голосовать
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        
+        <div class="mt-4">
+            <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Ко всем статьям
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.vote-btn').click(function() {
+        const $btn = $(this);
+        const $form = $btn.closest('.vote-form');
+        const slug = $form.data('article-slug');
+        const voteType = $btn.data('vote');
+        const csrfToken = $form.find('[name=csrfmiddlewaretoken]').val();
+        
+        $.ajax({
+            url: `/article/${slug}/vote/`,
+            type: 'POST',
+            data: {
+                vote_type: voteType,
+                csrfmiddlewaretoken: csrfToken
+            },
+            success: function(response) {
+                $form.find('.likes-count').text(response.likes);
+                $form.find('.dislikes-count').text(response.dislikes);
+                
+                $form.find('.vote-btn').removeClass('active-like active-dislike');
+                
+                if (response.user_vote === 'like') {
+                    $form.find('[data-vote="like"]').addClass('active-like');
+                } else if (response.user_vote === 'dislike') {
+                    $form.find('[data-vote="dislike"]').addClass('active-dislike');
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 403) {
+                    window.location.href = '/login/?next=' + window.location.pathname;
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

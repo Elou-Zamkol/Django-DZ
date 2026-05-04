@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }} - Habr Clone{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="article-card p-4 p-md-5">
+            <h2 class="mb-4" style="color: var(--text-primary);">{{ title }}</h2>
+            
+            {% if article.image %}
+            <div class="mb-3">
+                <label class="form-label" style="color: var(--text-secondary); font-weight: 600;">Текущее изображение:</label>
+                <div>
+                    <img src="{{ article.image.url }}" alt="Current" class="img-fluid rounded" style="max-height: 200px; border: 1px solid var(--border);">
+                </div>
+            </div>
+            {% endif %}
+            
+            {% crispy form %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Django
+*.log
+local_settings.py
+
+# Database (keep for teacher)
+# db.sqlite3
+
+# Media uploads (keep for teacher)
+# media/
+
+# OS
+.DS_Store
+Thumbs.db
