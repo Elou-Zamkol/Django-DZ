@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Habr Clone{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-9">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        {% if author.profile.avatar %}
+                        <img src="{{ author.profile.avatar.url }}" class="rounded-circle" width="100" height="100" alt="{{ author.username }}">
+                        {% else %}
+                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; font-size: 40px;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1 ms-4">
+                        <h2>{{ author.username }}</h2>
+                        <p class="text-muted mb-1">{{ author.profile.get_role_display }}</p>
+                        <p class="mb-0">{{ author.profile.bio|default:"Описание отсутствует" }}</p>
+                        <p class="text-muted mt-2">
+                            <i class="bi bi-journal-text"></i> {{ author.articles.filter.count }} опубликованных статей
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-3">Статьи автора</h4>
+        
+        {% for article in page_obj %}
+        <div class="card mb-3 article-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary category-badge">{{ article.category.get_name_display }}</span>
+                    <small class="text-muted">{{ article.created_at|date:"d.m.Y H:i" }}</small>
+                </div>
+                <h4 class="card-title">
+                    <a href="{% url 'article_detail' article.pk %}" class="text-decoration-none text-dark">{{ article.title }}</a>
+                </h4>
+                {% if article.get_rating > 0 %}
+                <div class="mb-2">
+                    <i class="bi bi-star-fill rating"></i> {{ article.get_rating }}
+                    <small class="text-muted">({{ article.get_rating_count }} оценок)</small>
+                </div>
+                {% endif %}
+                {% if article.image %}
+                <img src="{{ article.image.url }}" class="img-fluid rounded mb-3" style="max-height: 200px;" alt="{{ article.title }}">
+                {% endif %}
+                <p class="card-text">{{ article.content|truncatewords:50 }}</p>
+                <a href="{% url 'article_detail' article.pk %}" class="btn btn-outline-primary btn-sm">Читать далее</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> У этого автора пока нет опубликованных статей.
+        </div>
+        {% endfor %}
+
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-folder"></i> Категории</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for category in categories %}
+                <a href="{% url 'category_articles' category.slug %}" class="list-group-item list-group-item-action">
+                    {{ category.get_name_display }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

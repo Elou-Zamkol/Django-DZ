@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | DevHub{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="page-header">
+        <h1>{{ title }}</h1>
+        <p>{% if article %}Редактирование существующей статьи{% else %}Создайте новую публикацию{% endif %}</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="fade-in">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Заголовок</label>
+            <input type="text" name="title" class="form-control" placeholder="Введите заголовок статьи" 
+                   value="{{ form.title.value|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Категория</label>
+            <select name="category" class="form-control" required>
+                <option value="">Выберите категорию</option>
+                {% for choice in form.category.field.choices %}
+                <option value="{{ choice.0 }}" {% if form.category.value == choice.0 %}selected{% endif %}>
+                    {{ choice.1 }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Изображение</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+            {% if article and article.image %}
+            <div style="margin-top: 12px;">
+                <small style="color: var(--text-muted);">Текущее изображение:</small><br>
+                <img src="{{ article.image.url }}" style="max-height: 150px; border-radius: 8px; margin-top: 8px;">
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Содержание</label>
+            <textarea name="content" class="form-control" rows="15" placeholder="Напишите содержание статьи..." required>{{ form.content.value|default:'' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 32px;">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-lg"></i> {% if article %}Сохранить изменения{% else %}Опубликовать{% endif %}
+            </button>
+            <a href="{% url 'article_list' %}" class="btn btn-outline btn-lg">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

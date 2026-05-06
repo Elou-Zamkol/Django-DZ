@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Авторы | DevHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Авторы</h1>
+    <p>Талантливые разработчики нашего сообщества</p>
+</div>
+
+
+<div class="authors-list">
+    {% for author in authors %}
+    <div class="author-row fade-in">
+        <div class="author-info">
+            <div class="author-avatar-med">
+                {% if author.profile.avatar %}
+                <img src="{{ author.profile.avatar.url }}" alt="{{ author.username }}">
+                {% else %}
+                <div class="author-avatar-placeholder-sm">
+                    {{ author.username|first|upper }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="author-details">
+                <h3 class="author-name-text">{{ author.username }}</h3>
+                <p class="author-bio-mini">{{ author.profile.bio|truncatewords:15|default:"Активный участник сообщества DevHub" }}</p>
+                <div class="author-meta-line">
+                    <span><i class="bi bi-journal-text"></i> {{ author.articles.count }} статей</span>
+                </div>
+            </div>
+        </div>
+        <div class="author-actions">
+            <a href="{% url 'author_detail' author.username %}" class="btn-simple">
+                Смотреть профиль
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h3>Авторов пока нет</h3>
+        <p>Вы можете стать первым!</p>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .authors-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 900px;
+    }
+    
+    .author-row {
+        background: rgba(30, 35, 45, 0.4);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: border-color 0.2s;
+    }
+    
+    .author-row:hover {
+        border-color: var(--accent-secondary);
+        background: rgba(30, 35, 45, 0.6);
+    }
+    
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .author-avatar-med {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--bg-glass);
+        flex-shrink: 0;
+    }
+    
+    .author-avatar-med img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .author-avatar-placeholder-sm {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-primary);
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    
+    .author-name-text {
+        font-size: 1.25rem;
+        margin: 0 0 4px 0;
+        color: #f1f5f9;
+    }
+    
+    .author-bio-mini {
+        color: var(--text-tertiary);
+        font-size: 0.9rem;
+        margin: 0 0 8px 0;
+    }
+    
+    .author-meta-line {
+        font-size: 0.85rem;
+        color: var(--accent-secondary);
+    }
+    
+    .btn-simple {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid var(--border-medium);
+        border-radius: 8px;
+        color: #f1f5f9;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-simple:hover {
+        background: var(--border-light);
+        color: white;
+    }
+
+    @media (max-width: 600px) {
+        .author-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .author-actions {
+            width: 100%;
+        }
+        .btn-simple {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

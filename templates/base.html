@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DevHub{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="nebula"></div>
+
+    <nav class="top-navbar">
+        <div class="nav-container" style="padding: 0 16px;">
+            <a href="{% url 'article_list' %}" class="nav-logo">
+                <span class="logo-bracket" style="color: #06b6d4; animation: pulse 2s ease-in-out infinite;">{</span>
+                <span class="logo-text" style="color: #e2e8f0;">DevHub</span>
+                <span class="logo-bracket" style="color: #06b6d4; animation: pulse 2s ease-in-out infinite;">}</span>
+            </a>
+            
+            <style>
+                @keyframes pulse {
+                    0%, 100% { opacity: 1; filter: brightness(1); }
+                    50% { opacity: 0.8; filter: brightness(1.3); }
+                }
+            </style>
+            
+            <form action="{% url 'article_search' %}" method="GET" class="nav-search">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" placeholder="Поиск статей..." value="{{ query|default:'' }}">
+            </form>
+            
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'article_create' %}" class="btn-write">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>Написать</span>
+                    </a>
+                    
+                    <div class="dropdown">
+                        <a href="#" class="user-menu" data-bs-toggle="dropdown">
+                            {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                            {% else %}
+                            <div class="avatar-placeholder">{{ user.username|first|upper }}</div>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}">Профиль</a></li>
+                            <li><a class="dropdown-item" href="{% url 'article_create' %}">Новая статья</a></li>
+                            {% if user.is_superuser %}
+                            <li><a class="dropdown-item" href="/admin/" target="_blank">Django Admin</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">Выйти</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-outline" style="padding: 10px 20px; font-size: 0.9rem; font-weight: 600; border-radius: 12px;">Войти</a>
+                    <a href="{% url 'register' %}" class="btn-primary-sm">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="toast alert-{{ message.tags }}">
+                {{ message }}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="page-layout">
+        <aside class="sidebar-left">
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <a href="{% url 'article_list' %}" class="nav-item {% if request.path == '/' %}active{% endif %}">
+                        <i class="bi bi-house-door"></i>
+                        <span>Лента</span>
+                    </a>
+                    <a href="{% url 'popular_articles' %}" class="nav-item {% if '/popular/' in request.path %}active{% endif %}">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Популярное</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'favorites' %}" class="nav-item {% if '/favorites/' in request.path %}active{% endif %}">
+                        <i class="bi bi-bookmarks"></i>
+                        <span>Избранное</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Категории</h6>
+                    {% for category in categories %}
+                    <a href="{% url 'category_articles' category.slug %}" 
+                       class="nav-item {% if current_category.slug == category.slug %}active{% endif %}">
+                        <span class="nav-dot" style="background: 
+                            {% if category.slug == 'backend' %}var(--color-backend)
+                            {% elif category.slug == 'frontend' %}var(--color-frontend)
+                            {% elif category.slug == 'ai' %}var(--color-ai)
+                            {% elif category.slug == 'cyber_security' %}var(--color-cyber_security)
+                            {% elif category.slug == 'cyber_sport' %}var(--color-cyber_sport)
+                            {% elif category.slug == 'game_dev' %}var(--color-game_dev)
+                            {% else %}var(--accent-primary){% endif %};"></span>
+                        <span>{{ category.get_name_display }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Сообщество</h6>
+                    <a href="{% url 'authors_list' %}" class="nav-item {% if '/authors/' in request.path %}active{% endif %}">
+                        <i class="bi bi-people"></i>
+                        <span>Авторы</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p class="small text-muted">© 2024 DevHub</p>
+                <div class="social-mini">
+                    <a href="#"><i class="bi bi-github"></i></a>
+                    <a href="#"><i class="bi bi-telegram"></i></a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,54 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Вход | DevHub{% endblock %}
+
+{% block nav_actions %}
+    <a href="{% url 'register' %}" class="auth-link-btn">Создать аккаунт</a>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card fade-in">
+    <div class="auth-header">
+        <div class="logo-big">
+            <span>{</span>
+            <span style="color: #f0f0f5;">DevHub</span>
+            <span>}</span>
+        </div>
+        <h2>Вход</h2>
+        <p>Войдите в свой аккаунт</p>
+    </div>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+
+        {% if messages %}
+            {% for message in messages %}
+            <div style="background: {% if message.tags == 'error' %}rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ff6b6b;{% else %}rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399;{% endif %} border: 1px solid; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="form-group">
+            <label>Логин</label>
+            <input type="text" name="username" placeholder="Ваш логин" required>
+        </div>
+
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="auth-btn">
+            Войти
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        <p>Нет аккаунта? <a href="{% url 'register' %}">Создать аккаунт</a></p>
+        <p style="font-size: 0.8rem; color: #707080; margin-top: 16px;">
+            Супер Админ: superadmin / admin123
+        </p>
+    </div>
+</div>
+{% endblock %}

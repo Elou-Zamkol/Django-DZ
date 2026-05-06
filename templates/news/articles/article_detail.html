@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} | DevHub{% endblock %}
+
+{% block content %}
+<div class="article-detail-page">
+    <article class="fade-in">
+        <div style="margin-bottom: 16px;">
+            <span class="article-category" style="background: 
+                {% if article.category.slug == 'backend' %}var(--color-backend)
+                {% elif article.category.slug == 'frontend' %}var(--color-frontend)
+                {% elif article.category.slug == 'ai' %}var(--color-ai)
+                {% elif article.category.slug == 'cyber_security' %}var(--color-cyber_security)
+                {% elif article.category.slug == 'cyber_sport' %}var(--color-cyber_sport)
+                {% elif article.category.slug == 'game_dev' %}var(--color-game_dev)
+                {% else %}var(--accent-primary){% endif %}; color: white; margin-right: 12px;">
+                {{ article.category.get_name_display }}
+            </span>
+            <span style="color: var(--text-tertiary); font-size: 0.9rem;">
+                {{ article.created_at|date:"d.m.Y" }}
+            </span>
+        </div>
+
+        <h1 class="article-detail-title">{{ article.title }}</h1>
+
+        <div class="article-detail-meta">
+            <div class="article-author-large">
+                {% if article.author.profile.avatar %}
+                <img src="{{ article.author.profile.avatar.url }}" alt="{{ article.author.username }}">
+                {% else %}
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                    {{ article.author.username|first|upper }}
+                </div>
+                {% endif %}
+                <div class="article-author-info">
+                    <h4>
+                        <a href="{% url 'author_detail' article.author.username %}" style="color: var(--text-primary); text-decoration: none;">
+                            {{ article.author.username }}
+                        </a>
+                    </h4>
+                    <span>{{ article.author.articles.count }} публикаций</span>
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div style="margin-left: auto; display: flex; gap: 8px;">
+                <form method="post" action="{% url 'rate_article' article.pk %}" style="display: flex; gap: 8px; align-items: center;">
+                    {% csrf_token %}
+                    <select name="score" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-medium); background: var(--bg-surface);">
+                        <option value="">Оценить</option>
+                        <option value="5" {% if user_rating.score == 5 %}selected{% endif %}>★★★★★</option>
+                        <option value="4" {% if user_rating.score == 4 %}selected{% endif %}>★★★★</option>
+                        <option value="3" {% if user_rating.score == 3 %}selected{% endif %}>★★★</option>
+                        <option value="2" {% if user_rating.score == 2 %}selected{% endif %}>★★</option>
+                        <option value="1" {% if user_rating.score == 1 %}selected{% endif %}>★</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </form>
+
+                <a href="{% url 'toggle_bookmark' article.pk %}" class="btn {% if is_bookmarked %}btn-primary{% else %}btn-outline{% endif %} btn-sm">
+                    <i class="bi bi-bookmark{% if is_bookmarked %}-fill{% endif %}"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if article.image %}
+        <img src="{{ article.image.url }}" class="article-detail-image" alt="{{ article.title }}">
+        {% endif %}
+
+        <div class="article-detail-content">
+            {{ article.content|linebreaks }}
+        </div>
+
+        <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                {% if article.get_rating > 0 %}
+                <span style="display: flex; align-items: center; gap: 8px; color: var(--color-rating); font-weight: 600;">
+                    <i class="bi bi-star-fill"></i>
+                    {{ article.get_rating }} ({{ article.get_rating_count }} оценок)
+                </span>
+                {% endif %}
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if user == article.author or user.profile.is_admin %}
+                <div style="display: flex; gap: 12px;">
+                    <a href="{% url 'article_edit' article.pk %}" class="btn btn-secondary btn-sm">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    <a href="{% url 'article_delete' article.pk %}" class="btn btn-danger btn-sm" data-confirm="Удалить эту статью?">
+                        <i class="bi bi-trash"></i> Удалить
+                    </a>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}
+
